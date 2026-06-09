@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI PJOK Kelas 7 - Kebugaran Jasmani</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            user-select: none; /* Optimal untuk Interactive Flat Panel agar tidak ter-block saat disentuh */
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .pulse-btn {
+            animation: pulse-slow 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top Action Bar (Selalu Ada) -->
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-md px-6 py-4 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-3">
+            <div class="bg-white p-2 rounded-lg text-blue-700 shadow-inner">
+                <i data-lucide="activity" class="w-6 h-6 animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="text-lg md:text-xl font-extrabold tracking-wide uppercase">Bugar & Aktif!</h1>
+                <p class="text-xs text-blue-100 font-medium">PJOK SMP Kelas 7 - Kebugaran Jasmani</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <!-- Menampilkan Nama Siswa Aktif -->
+            <div id="user-badge" class="hidden md:flex items-center space-x-2 bg-indigo-900/40 px-3 py-1.5 rounded-full text-sm border border-indigo-500/30">
+                <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i>
+                <span id="badge-name" class="font-semibold text-emerald-300">Siswa</span>
+                <span class="text-slate-400">|</span>
+                <span id="badge-school" class="text-xs text-slate-200">SMP</span>
+            </div>
+            <!-- Fitur Fullscreen (Sangat penting untuk IFP / Papan Digital) -->
+            <button id="fullscreen-btn" onclick="toggleFullScreen()" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition-all p-2.5 rounded-lg flex items-center justify-center text-white font-medium gap-1 text-sm shadow">
+                <i data-lucide="maximize" class="w-5 h-5" id="fs-icon"></i>
+                <span class="hidden sm:inline">Layar Penuh</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex flex-col md:flex-row relative">
+        
+        <!-- Sidebar Navigation (Samping / Drawer di Mobile) -->
+        <nav id="sidebar" class="hidden w-full md:w-64 bg-white border-r border-slate-200 p-4 md:flex flex-col justify-between shadow-sm z-10">
+            <div class="space-y-1.5">
+                <div class="p-2 mb-4 bg-slate-50 rounded-lg text-center">
+                    <p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Menu Navigasi</p>
+                </div>
+                <button onclick="switchScreen('welcome')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-slate-600 hover:bg-slate-100 transition-all border-l-4 border-transparent" id="btn-nav-welcome">
+                    <i data-lucide="home" class="w-5 h-5"></i> Beranda
+                </button>
+                <button onclick="switchScreen('guide')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-slate-600 hover:bg-slate-100 transition-all border-l-4 border-transparent" id="btn-nav-guide">
+                    <i data-lucide="book-open" class="w-5 h-5"></i> Panduan & TP
+                </button>
+                <button onclick="switchScreen('materials')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-slate-600 hover:bg-slate-100 transition-all border-l-4 border-transparent" id="btn-nav-materials">
+                    <i data-lucide="award" class="w-5 h-5"></i> Rangkuman Materi
+                </button>
+                <button onclick="switchScreen('adventure-map')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-slate-600 hover:bg-slate-100 transition-all border-l-4 border-transparent" id="btn-nav-adventure-map">
+                    <i data-lucide="map" class="w-5 h-5"></i> Petualangan Bugar
+                </button>
+                <button onclick="switchScreen('sumative')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-slate-600 hover:bg-slate-100 transition-all border-l-4 border-transparent" id="btn-nav-sumative">
+                    <i data-lucide="file-check" class="w-5 h-5"></i> Asesmen Sumatif
+                </button>
+                <button onclick="switchScreen('hots')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left font-semibold text-slate-600 hover:bg-slate-100 transition-all border-l-4 border-transparent" id="btn-nav-hots">
+                    <i data-lucide="brain-circuit" class="w-5 h-5"></i> Tantangan HOTS
+                </button>
+            </div>
+            
+            <!-- Progres Mini Widget di Sidebar -->
+            <div class="mt-8 p-4 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-2xl border border-blue-100 shadow-inner">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-indigo-900">Progres Petualangan</span>
+                    <span id="sidebar-progress-text" class="text-xs font-black text-indigo-700">0/9</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                    <div id="sidebar-progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Bottom Nav Bar untuk Mobile / Layar Sentuh Kecil -->
+        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around p-2 z-20 shadow-lg">
+            <button onclick="switchScreen('welcome')" class="flex flex-col items-center text-slate-500 hover:text-indigo-600" id="m-nav-welcome">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-semibold">Beranda</span>
+            </button>
+            <button onclick="switchScreen('materials')" class="flex flex-col items-center text-slate-500 hover:text-indigo-600" id="m-nav-materials">
+                <i data-lucide="award" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-semibold">Materi</span>
+            </button>
+            <button onclick="switchScreen('adventure-map')" class="flex flex-col items-center text-slate-500 hover:text-indigo-600" id="m-nav-adventure-map">
+                <i data-lucide="map" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-semibold">Petualang</span>
+            </button>
+            <button onclick="switchScreen('sumative')" class="flex flex-col items-center text-slate-500 hover:text-indigo-600" id="m-nav-sumative">
+                <i data-lucide="file-check" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-semibold">Sumatif</span>
+            </button>
+            <button onclick="switchScreen('hots')" class="flex flex-col items-center text-slate-500 hover:text-indigo-600" id="m-nav-hots">
+                <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                <span class="text-[10px] mt-1 font-semibold">HOTS</span>
+            </button>
+        </div>
+
+        <!-- Screens Content Area -->
+        <div class="flex-grow p-4 md:p-8 overflow-y-auto custom-scroll pb-24 md:pb-8 flex justify-center items-start min-h-0 bg-slate-50">
+            
+            <!-- ---------------- SCREEN 1: WELCOME & PROFIL ---------------- -->
+            <section id="screen-welcome" class="screen w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden flex flex-col md:flex-row transition-all duration-300">
+                <!-- Avatar & Intro Pak Rahmat (Kiri/Atas) -->
+                <div class="md:w-2/5 bg-gradient-to-b from-emerald-600 to-teal-800 p-8 text-white flex flex-col justify-between items-center text-center">
+                    <div>
+                        <div class="w-28 h-28 bg-white/20 backdrop-blur-md rounded-full border-4 border-white/40 flex items-center justify-center mx-auto shadow-lg mb-4">
+                            <!-- SVG Avatar Guru PJOK (Pak Rahmat) -->
+                            <svg class="w-20 h-20 text-emerald-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold">Pak Rahmat</h3>
+                        <p class="text-emerald-100 text-sm font-medium mt-1">Guru PJOK Hebat & Ceria</p>
+                    </div>
+
+                    <div class="bg-teal-900/40 p-4 rounded-xl border border-teal-500/30 text-xs text-emerald-50 my-6">
+                        "Semangat, anak-anak hebat! Jaga kebugaran jasmani sejak dini agar kita siap menyongsong masa depan yang cerah dan penuh tantangan!"
+                    </div>
+
+                    <div class="text-[10px] text-teal-200">
+                        PJOK Aktif • Berkarakter • Tangguh
+                    </div>
+                </div>
+
+                <!-- Input Identitas (Kanan/Bawah) -->
+                <div class="md:w-3/5 p-8 flex flex-col justify-center">
+                    <span class="text-xs uppercase font-extrabold text-indigo-600 tracking-widest mb-1">Selamat Datang</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 leading-tight mb-4">Multimedia Pembelajaran Kebugaran Jasmani</h2>
+                    <p class="text-sm text-slate-600 mb-6">Sebelum memulai petualangan seru ini, silakan isi nama lengkap dan asal sekolahmu terlebih dahulu ya!</p>
+                    
+                    <form id="profile-form" onsubmit="saveProfile(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5" for="input-name">Nama Lengkap</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="absolute left-3 top-3.5 w-5 h-5 text-slate-400"></i>
+                                <input type="text" id="input-name" required placeholder="Contoh: Andi Wijaya" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white font-medium text-slate-800 transition-all shadow-inner">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5" for="input-school">Asal Sekolah</label>
+                            <div class="relative">
+                                <i data-lucide="school" class="absolute left-3 top-3.5 w-5 h-5 text-slate-400"></i>
+                                <input type="text" id="input-school" required placeholder="Contoh: SMP Negeri 1 Jakarta" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white font-medium text-slate-800 transition-all shadow-inner">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="pulse-btn w-full bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold py-4 px-6 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 mt-2">
+                            <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                            Mulai Petualangan Belajar!
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ---------------- SCREEN 2: TUJUAN & PANDUAN ---------------- -->
+            <section id="screen-guide" class="screen w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden transition-all duration-300 hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 md:p-8 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-indigo-200">Pembuka Wawasan</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold">Tujuan Belajar & Panduan</h2>
+                    </div>
+                    <i data-lucide="book-open" class="w-12 h-12 text-blue-200 opacity-50 hidden sm:block"></i>
+                </div>
+
+                <div class="p-6 md:p-8 space-y-6">
+                    <!-- Tujuan Pembelajaran -->
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-5 rounded-r-2xl">
+                        <h3 class="text-emerald-900 font-bold flex items-center gap-2 mb-2">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
+                            Tujuan Pembelajaran PJOK
+                        </h3>
+                        <p class="text-sm text-emerald-800 font-medium leading-relaxed">
+                            Peserta didik mampu melakukan, mempraktikkan, dan mengajak orang lain untuk memelihara serta memonitor peningkatan derajat kebugaran jasmani dan kemampuan aktivitas jasmani secara mandiri dan disiplin.
+                        </p>
+                    </div>
+
+                    <!-- Panduan Penggunaan (Grid) -->
+                    <div>
+                        <h3 class="text-slate-800 font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="compass" class="w-5 h-5 text-blue-600"></i>
+                            Panduan Menjelajah Media Ini:
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex gap-3">
+                                <div class="bg-blue-100 text-blue-700 w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0">1</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm mb-1">Pahami Rangkuman</h4>
+                                    <p class="text-xs text-slate-600">Pelajari modul materi komponen kebugaran jasmani dengan cermat.</p>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex gap-3">
+                                <div class="bg-blue-100 text-blue-700 w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0">2</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm mb-1">Taklukkan Petualangan</h4>
+                                    <p class="text-xs text-slate-600">Selesaikan 3 level game dengan tantangan Mudah, Sedang, & Sulit secara berurutan.</p>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex gap-3">
+                                <div class="bg-blue-100 text-blue-700 w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0">3</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm mb-1">Klaim Gelar Juara</h4>
+                                    <p class="text-xs text-slate-600">Kerjakan Asesmen Sumatif (Proyek Bugar) dan pecahkan Tantangan HOTS Pak Rahmat.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Action -->
+                    <div class="pt-4 flex justify-end">
+                        <button onclick="switchScreen('materials')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2">
+                            Mulai Pelajari Materi
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---------------- SCREEN 3: RANGKUMAN MATERI ---------------- -->
+            <section id="screen-materials" class="screen w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden transition-all duration-300 hidden">
+                <div class="bg-gradient-to-r from-teal-600 to-emerald-600 p-6 md:p-8 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-teal-100">Modul Belajar</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold">Kebugaran Jasmani Kelas 7</h2>
+                    </div>
+                    <i data-lucide="award" class="w-12 h-12 text-teal-100 opacity-50 hidden sm:block"></i>
+                </div>
+
+                <div class="p-6 md:p-8 space-y-6">
+                    <p class="text-sm text-slate-600">
+                        Kebugaran jasmani adalah kemampuan tubuh untuk melakukan aktivitas sehari-hari tanpa mengalami kelelahan yang berlebihan dan masih memiliki cadangan energi. Mari kita pelajari unsur utamanya:
+                    </p>
+
+                    <!-- Navigasi Tab Materi -->
+                    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                        <button onclick="selectMaterialTab('jantung')" id="tab-jantung" class="mat-tab-btn px-4 py-2 rounded-lg text-sm font-bold bg-teal-50 text-teal-700 border-b-2 border-teal-600">Daya Tahan Jantung-Paru</button>
+                        <button onclick="selectMaterialTab('kekuatan')" id="tab-kekuatan" class="mat-tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100">Kekuatan & Daya Tahan Otot</button>
+                        <button onclick="selectMaterialTab('kelincahan')" id="tab-kelincahan" class="mat-tab-btn px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-100">Kelincahan & Kelenturan</button>
+                    </div>
+
+                    <!-- Isi Materi Tab 1 -->
+                    <div id="content-jantung" class="mat-content space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                            <div>
+                                <h4 class="text-lg font-bold text-slate-800 mb-2">Daya Tahan Jantung dan Paru-Paru (Cardiorespiratory Endurance)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Kemampuan jantung, paru-paru, dan pembuluh darah untuk menyuplai oksigen ke sel-sel otot selama melakukan aktivitas fisik dalam waktu lama tanpa lelah.
+                                </p>
+                                <div class="mt-4 space-y-2">
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="heart" class="w-4 h-4 text-rose-500 fill-current"></i>
+                                        Sangat penting bagi kesehatan jangka panjang
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="check" class="w-4 h-4 text-slate-500"></i>
+                                        Contoh Latihan: Jogging, Berenang, Bersepeda, Senam Aerobik
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-indigo-50 p-6 rounded-2xl flex flex-col items-center justify-center border border-indigo-100">
+                                <!-- Ilustrasi SVG / Animasi visual -->
+                                <span class="text-xs font-bold text-indigo-700 mb-2">Visualisasi Latihan Jogging</span>
+                                <div class="flex items-center gap-8 h-28 relative">
+                                    <!-- Animasi Karakter Sederhana -->
+                                    <div class="relative w-16 h-16 animate-bounce">
+                                        <svg class="w-16 h-16 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="5" r="2" />
+                                            <path d="M11 12h2v4h-2z" />
+                                            <path d="M10 8h4" />
+                                            <path d="M9 11l2-3 2 3" />
+                                            <path d="M8 20h3l1-4h1l1 4h3" />
+                                        </svg>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-xs font-extrabold text-indigo-800">Target Denyut Nadi</p>
+                                        <p class="text-xl font-black text-rose-600 animate-pulse">130 - 150 <span class="text-xs font-medium text-slate-600">BPM</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Isi Materi Tab 2 -->
+                    <div id="content-kekuatan" class="mat-content space-y-4 hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                            <div>
+                                <h4 class="text-lg font-bold text-slate-800 mb-2">Kekuatan Otot & Daya Tahan Otot (Muscular Strength & Endurance)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    <strong>Kekuatan Otot</strong> adalah batas kemampuan otot mengeluarkan tenaga maksimal untuk menahan beban. Sedangkan <strong>Daya Tahan Otot</strong> adalah kemampuan otot bekerja berulang-ulang tanpa lelah.
+                                </p>
+                                <div class="mt-4 space-y-2">
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="shield" class="w-4 h-4 text-indigo-600"></i>
+                                        Push-up: Melatih otot dada, bahu, dan trisep
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="shield" class="w-4 h-4 text-indigo-600"></i>
+                                        Sit-up: Melatih kekuatan otot perut
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="shield" class="w-4 h-4 text-indigo-600"></i>
+                                        Squat: Melatih otot paha dan kaki
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-amber-50 p-6 rounded-2xl flex flex-col items-center justify-center border border-amber-100">
+                                <span class="text-xs font-bold text-amber-700 mb-2">Visualisasi Latihan Push-Up</span>
+                                <div class="flex items-center gap-6 h-28">
+                                    <!-- Push-up SVG Animation -->
+                                    <div class="relative w-24 h-16 animate-pulse">
+                                        <svg class="w-24 h-16 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <!-- Tubuh miring push up -->
+                                            <line x1="2" y1="18" x2="22" y2="18" stroke-dasharray="2 2" />
+                                            <line x1="4" y1="16" x2="18" y2="12" />
+                                            <circle cx="18" cy="8" r="2" />
+                                            <!-- Tangan -->
+                                            <polyline points="14,13 14,18" />
+                                        </svg>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-xs font-bold text-amber-950">Fungsi Utama</p>
+                                        <p class="text-sm font-bold text-amber-800">Menjaga postur tubuh tegak & kokoh</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Isi Materi Tab 3 -->
+                    <div id="content-kelincahan" class="mat-content space-y-4 hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                            <div>
+                                <h4 class="text-lg font-bold text-slate-800 mb-2">Kelincahan (Agility) & Kelenturan (Flexibility)</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    <strong>Kelincahan</strong> adalah kemampuan mengubah arah gerak tubuh dengan cepat tanpa kehilangan keseimbangan. Sedangkan <strong>Kelenturan</strong> adalah kemampuan sendi melakukan gerakan secara luas dan elastis.
+                                </p>
+                                <div class="mt-4 space-y-2">
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="zap" class="w-4 h-4 text-yellow-500 fill-current"></i>
+                                        Shuttle-Run (Lari Bolak-balik): Melatih kelincahan
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="zap" class="w-4 h-4 text-yellow-500 fill-current"></i>
+                                        Lari Zig-zag: Melatih koordinasi kaki cepat
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg">
+                                        <i data-lucide="zap" class="w-4 h-4 text-yellow-500 fill-current"></i>
+                                        Cium Lutut & Peregangan Statis/Dinamis: Kelenturan tubuh
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-rose-50 p-6 rounded-2xl flex flex-col items-center justify-center border border-rose-100">
+                                <span class="text-xs font-bold text-rose-700 mb-2">Visualisasi Lari Zig-Zag</span>
+                                <div class="flex flex-col items-center h-28 justify-center">
+                                    <div class="flex gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-slate-400"></div>
+                                        <div class="w-3 h-3 rounded-full bg-slate-400"></div>
+                                        <div class="w-3 h-3 rounded-full bg-slate-400"></div>
+                                    </div>
+                                    <div class="w-20 h-10 border-2 border-dashed border-rose-400 rounded-full animate-bounce mt-2 flex items-center justify-center">
+                                        <i data-lucide="arrow-right-left" class="w-5 h-5 text-rose-500"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Menuju Petualangan -->
+                    <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="text-xs text-slate-500 font-semibold text-center sm:text-left">
+                            Selesai belajar? Yuk uji pemahamanmu dengan berpetualang!
+                        </div>
+                        <button onclick="switchScreen('adventure-map')" class="pulse-btn w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold px-6 py-4 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="map" class="w-5 h-5"></i>
+                            Ayo Mulai Petualangan!
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---------------- SCREEN 4: PETA PETUALANGAN (LEVEL SELECT) ---------------- -->
+            <section id="screen-adventure-map" class="screen w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden transition-all duration-300 hidden">
+                <div class="bg-gradient-to-r from-violet-600 to-indigo-700 p-6 md:p-8 text-white">
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-200">Misi Kebugaran</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold">Petualangan Bugar Kelas 7</h2>
+                    <p class="text-xs text-indigo-100 mt-1">Selesaikan seluruh 3 level secara bertahap untuk membuktikan dirimu bugar!</p>
+                </div>
+
+                <!-- Progress Header Tracker -->
+                <div class="bg-slate-50 border-b border-slate-100 p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-black text-lg">
+                            <i data-lucide="trophy" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-bold uppercase">Petualang Aktif</p>
+                            <h4 id="map-user-title" class="text-sm font-extrabold text-slate-800">Siswa Hebat</h4>
+                        </div>
+                    </div>
+                    <!-- Progres Pengerjaan Game (Target User) -->
+                    <div class="w-full md:w-64">
+                        <div class="flex justify-between text-xs font-black text-indigo-900 mb-1">
+                            <span>Total Tantangan Selesai</span>
+                            <span id="map-progress-text">0 / 9 Selesai</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3">
+                            <div id="map-progress-bar" class="bg-indigo-600 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Level Utama -->
+                <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- LEVEL 1 CARD -->
+                    <div class="bg-slate-50 rounded-2xl border-2 border-slate-100 p-5 flex flex-col justify-between hover:shadow-md transition-all relative" id="card-lvl-1">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-blue-100 text-blue-700 text-[10px] font-extrabold px-2 py-1 rounded-md uppercase">Level 1</span>
+                                <span id="lvl1-check" class="text-emerald-500 hidden"><i data-lucide="check-circle" class="w-6 h-6 fill-emerald-100"></i></span>
+                            </div>
+                            <h3 class="text-lg font-black text-slate-800 leading-tight">Daya Tahan Jantung-Paru</h3>
+                            <p class="text-xs text-slate-500 mt-2">Misi melatih paru-paru dan detak jantungmu agar tidak mudah lemas.</p>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <button onclick="startChallenge(1, 'mudah')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-1-mudah">
+                                <span>Tantangan Mudah</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                            <button onclick="startChallenge(1, 'sedang')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-1-sedang">
+                                <span>Tantangan Sedang</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                            <button onclick="startChallenge(1, 'sulit')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-1-sulit">
+                                <span>Tantangan Sulit</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LEVEL 2 CARD -->
+                    <div class="bg-slate-50 rounded-2xl border-2 border-slate-100 p-5 flex flex-col justify-between hover:shadow-md transition-all relative" id="card-lvl-2">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-amber-100 text-amber-700 text-[10px] font-extrabold px-2 py-1 rounded-md uppercase">Level 2</span>
+                                <span id="lvl2-check" class="text-emerald-500 hidden"><i data-lucide="check-circle" class="w-6 h-6 fill-emerald-100"></i></span>
+                            </div>
+                            <h3 class="text-lg font-black text-slate-800 leading-tight">Kekuatan & Daya Tahan Otot</h3>
+                            <p class="text-xs text-slate-500 mt-2">Misi melatih otot lengan, perut, dan kakimu tetap perkasa!</p>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <button onclick="startChallenge(2, 'mudah')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-2-mudah">
+                                <span>Tantangan Mudah</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                            <button onclick="startChallenge(2, 'sedang')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-2-sedang">
+                                <span>Tantangan Sedang</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                            <button onclick="startChallenge(2, 'sulit')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-2-sulit">
+                                <span>Tantangan Sulit</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- LEVEL 3 CARD -->
+                    <div class="bg-slate-50 rounded-2xl border-2 border-slate-100 p-5 flex flex-col justify-between hover:shadow-md transition-all relative" id="card-lvl-3">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-rose-100 text-rose-700 text-[10px] font-extrabold px-2 py-1 rounded-md uppercase">Level 3</span>
+                                <span id="lvl3-check" class="text-emerald-500 hidden"><i data-lucide="check-circle" class="w-6 h-6 fill-emerald-100"></i></span>
+                            </div>
+                            <h3 class="text-lg font-black text-slate-800 leading-tight">Kelincahan & Kelenturan</h3>
+                            <p class="text-xs text-slate-500 mt-2">Misi melatih kelenturan sendi dan kecepatan gerakan tubuh.</p>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <button onclick="startChallenge(3, 'mudah')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-3-mudah">
+                                <span>Tantangan Mudah</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                            <button onclick="startChallenge(3, 'sedang')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-3-sedang">
+                                <span>Tantangan Sedang</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                            <button onclick="startChallenge(3, 'sulit')" class="w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center border" id="btn-3-sulit">
+                                <span>Tantangan Sulit</span>
+                                <span class="badge flex items-center gap-1"><i data-lucide="circle-dot" class="w-3.5 h-3.5"></i></span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ---------------- SCREEN 5: GAME ENGINE (PLAYGROUND) ---------------- -->
+            <section id="screen-gameplay" class="screen w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden transition-all duration-300 hidden">
+                <!-- Header Game -->
+                <div class="bg-indigo-900 text-white p-6 flex justify-between items-center">
+                    <div>
+                        <span id="game-badge-diff" class="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded bg-indigo-700 text-white">Tantangan</span>
+                        <h2 id="game-title" class="text-xl font-bold mt-1">Level 1 - Mudah</h2>
+                    </div>
+                    <button onclick="switchScreen('adventure-map')" class="text-slate-300 hover:text-white text-xs font-semibold bg-indigo-800 px-3 py-1.5 rounded-lg flex items-center gap-1">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Kembali
+                    </button>
+                </div>
+
+                <!-- Soal & Gameplay Area -->
+                <div class="p-6 md:p-8 space-y-6">
+                    
+                    <div id="game-desc-box" class="bg-slate-50 border border-slate-100 p-4 rounded-xl text-slate-700 text-sm font-medium leading-relaxed">
+                        <!-- Teks petunjuk tantangan -->
+                        Soal akan dimuat...
+                    </div>
+
+                    <!-- CONTAINER TYPE 1: PILIHAN GANDA (Mudah) -->
+                    <div id="game-type-pg" class="space-y-3 hidden">
+                        <button onclick="submitPgAnswer(0)" id="pg-opt-0" class="w-full p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-left text-sm font-semibold text-slate-700 transition-all">Pilihan A</button>
+                        <button onclick="submitPgAnswer(1)" id="pg-opt-1" class="w-full p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-left text-sm font-semibold text-slate-700 transition-all">Pilihan B</button>
+                        <button onclick="submitPgAnswer(2)" id="pg-opt-2" class="w-full p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-left text-sm font-semibold text-slate-700 transition-all">Pilihan C</button>
+                    </div>
+
+                    <!-- CONTAINER TYPE 2: MENYUSUN KATA/GERAKAN (Sedang) -->
+                    <div id="game-type-sequence" class="space-y-4 hidden">
+                        <p class="text-xs font-bold text-slate-400 uppercase">Urutkan langkah berikut secara benar dengan menyentuh/klik tombol sesuai urutan:</p>
+                        
+                        <!-- Pilihan Kata/Langkah Yang Diacak -->
+                        <div id="seq-options-pool" class="flex flex-wrap gap-2.5">
+                            <!-- Diisi dinamis -->
+                        </div>
+
+                        <!-- Hasil Urutan Jawaban Siswa -->
+                        <div class="bg-indigo-50 p-4 rounded-xl border-2 border-dashed border-indigo-200 min-h-16 flex flex-wrap gap-2 items-center" id="seq-answer-box">
+                            <!-- Diisi dinamis -->
+                        </div>
+
+                        <div class="flex justify-between items-center gap-3">
+                            <button onclick="resetSequence()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Ulangi Urutan</button>
+                            <button onclick="submitSequenceAnswer()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-xl text-xs font-bold">Kirim Jawaban</button>
+                        </div>
+                    </div>
+
+                    <!-- CONTAINER TYPE 3: ANALISIS KASUS / PILIHAN MAJEMUK (Sulit) -->
+                    <div id="game-type-case" class="space-y-4 hidden">
+                        <!-- Skenario Kasus -->
+                        <p id="case-story" class="text-sm text-slate-600 italic border-l-4 border-amber-500 pl-4 py-1">Cerita kasus kebugaran...</p>
+                        
+                        <div class="space-y-2" id="case-options">
+                            <!-- Diisi dinamis dengan checklist pilihan -->
+                        </div>
+
+                        <button onclick="submitCaseAnswer()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 px-6 rounded-xl shadow-lg transition-all">Kirim Analisis</button>
+                    </div>
+
+                    <!-- Custom Message Box (Menggantikan alert() browser) -->
+                    <div id="game-message" class="hidden p-4 rounded-xl text-center font-bold text-sm">
+                        Hasil evaluasi ditampilkan di sini.
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ---------------- SCREEN 6: ASESMEN SUMATIF (PROYEK) ---------------- -->
+            <section id="screen-sumative" class="screen w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden transition-all duration-300 hidden">
+                <div class="bg-gradient-to-r from-emerald-600 to-indigo-700 p-6 md:p-8 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-emerald-200">Asesmen Pembelajaran</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold">Proyek Tantangan Nyata</h2>
+                        <p class="text-xs text-indigo-100 mt-1">Ayo praktikkan kebugaran di rumah dan ajak keluargamu!</p>
+                    </div>
+                    <i data-lucide="file-check" class="w-12 h-12 text-emerald-200 opacity-50 hidden sm:block"></i>
+                </div>
+
+                <div class="p-6 md:p-8 space-y-6">
+                    <!-- Penjelasan Projek -->
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 border border-blue-100 p-6 rounded-2xl">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="bg-indigo-100 text-indigo-700 p-2 rounded-lg"><i data-lucide="award" class="w-6 h-6"></i></span>
+                            <h3 class="text-lg font-black text-slate-800">Nama Proyek: Kampanye "Keluargaku Bugar!"</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Kalian ditantang untuk merencanakan, melakukan, dan memimpin program latihan kebugaran sederhana di rumah bersama minimal 1 orang anggota keluarga (Ayah, Ibu, Kakak, atau Adik) selama 3 hari berturut-turut.
+                        </p>
+                    </div>
+
+                    <!-- Rincian Tugas -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <h4 class="font-extrabold text-slate-800 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                <i data-lucide="clipboard-list" class="text-indigo-600 w-5 h-5"></i> Apa Yang Harus Dilakukan?
+                            </h4>
+                            <ul class="space-y-2.5 text-xs text-slate-600 font-medium">
+                                <li class="flex items-start gap-2">
+                                    <span class="bg-emerald-100 text-emerald-800 rounded px-1.5 py-0.5 font-bold">1</span>
+                                    <span>Tentukan jenis latihan: 1 latihan daya tahan (jogging/jalan cepat) & 1 latihan kekuatan (push-up/sit-up).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="bg-emerald-100 text-emerald-800 rounded px-1.5 py-0.5 font-bold">2</span>
+                                    <span>Lakukan pemanasan, lalu pimpin anggota keluarga melakukan latihan tersebut bersama.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="bg-emerald-100 text-emerald-800 rounded px-1.5 py-0.5 font-bold">3</span>
+                                    <span>Ukur denyut nadi sebelum & sesudah latihan, kemudian catat respons tubuh mereka.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="space-y-4">
+                            <h4 class="font-extrabold text-slate-800 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                <i data-lucide="check-square" class="text-indigo-600 w-5 h-5"></i> Bukti Hasil Kerja (Produk)
+                            </h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Buatlah <strong>Lembar Jurnal Kebugaran Digital</strong> berisi foto kegiatan, data denyut nadi, dan testimoni singkat dari keluargamu setelah diajak latihan. Jurnal dikumpulkan dalam bentuk file foto/PDF kepada Pak Rahmat.
+                            </p>
+                            <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                                <p class="text-[11px] font-bold text-amber-800 uppercase flex items-center gap-1.5">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4"></i> Aspek Penilaian PJOK:
+                                </p>
+                                <p class="text-[10px] text-amber-700 mt-1 font-semibold">Keaktifan memimpin, ketepatan mengukur denyut nadi, kreativitas laporan, dan kepeloporan mengajak keluarga.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---------------- SCREEN 7: TANTANGAN HOTS ---------------- -->
+            <section id="screen-hots" class="screen w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden transition-all duration-300 hidden">
+                <div class="bg-gradient-to-r from-indigo-700 to-purple-800 p-6 md:p-8 text-white flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-indigo-200">Uji Daya Pikir Analitis</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold">Tantangan Studi Kasus HOTS</h2>
+                        <p class="text-xs text-indigo-100 mt-1">Gunakan pengetahuan kebugaranmu untuk menyelesaikan masalah nyata ini.</p>
+                    </div>
+                    <i data-lucide="brain-circuit" class="w-12 h-12 text-indigo-200 opacity-50 hidden sm:block"></i>
+                </div>
+
+                <div class="p-6 md:p-8 space-y-6">
+                    <!-- Skenario Cerita HOTS -->
+                    <div class="bg-indigo-50/75 border-l-4 border-indigo-600 p-5 rounded-r-2xl">
+                        <span class="bg-indigo-200 text-indigo-800 text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Studi Kasus Budi</span>
+                        <p class="text-sm text-slate-700 leading-relaxed font-medium mt-2">
+                            "Budi adalah siswa kelas 7 yang senang bermain video game hingga larut malam. Setiap pelajaran olahraga PJOK, ia sering mengeluh pusing, nafas terengah-engah meskipun baru berlari 1 keliling lapangan, dan otot kakinya sering kram. Pak Rahmat ingin membantu Budi agar ia bugar kembali dan bisa beraktivitas dengan riang gembira."
+                        </p>
+                    </div>
+
+                    <!-- Input Jawaban Siswa -->
+                    <div class="space-y-4">
+                        <label class="block text-sm font-bold text-slate-800">Pertanyaan Tantangan:</label>
+                        <p class="text-xs text-slate-600 font-semibold leading-relaxed">
+                            Analisis apa penyebab utama masalah kebugaran yang dialami Budi? Rekomendasikan program latihan kebugaran konkret apa (beserta durasinya) yang cocok untuk memulihkan kebugaran tubuh Budi agar ia tidak kram dan nafasnya kuat!
+                        </p>
+
+                        <textarea id="hots-answer" rows="4" placeholder="Tuliskan analisis dan rekomendasi jawabanmu di sini dengan detail..." class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white text-sm font-medium text-slate-800 shadow-inner transition-all"></textarea>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="flex justify-between items-center pt-2">
+                        <div id="hots-status" class="text-xs font-bold text-slate-500">
+                            Belum disubmit
+                        </div>
+                        <button onclick="submitHots()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg transition-all flex items-center gap-2">
+                            Submit Jawaban HOTS
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs font-medium border-t border-slate-800 z-10">
+        <div>MPI Kebugaran Jasmani SMP Kelas 7 • Hak Cipta &copy; 2026 Pak Rahmat</div>
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        // Database Misi Game (3 Level, 3 Tingkat Tantangan)
+        const gameDatabase = {
+            1: {
+                name: "Daya Tahan Jantung-Paru",
+                mudah: {
+                    desc: "Sebutkan aktivitas fisik manakah di bawah ini yang merupakan pilihan paling efektif untuk melatih daya tahan jantung dan paru-paru secara maksimal dan teratur?",
+                    type: "pg",
+                    options: [
+                        "A. Bermain video game selama 2 jam non-stop",
+                        "B. Jogging santai selama 20-30 menit secara konsisten",
+                        "C. Angkat beban maksimal sebanyak 2 kali repetisi"
+                    ],
+                    correct: 1 // B
+                },
+                sedang: {
+                    desc: "Urutkan prosedur latihan jogging yang benar sebelum memulai aktivitas!",
+                    type: "sequence",
+                    pool: [
+                        { id: "A", text: "Pemanasan statis & dinamis (5-10 menit)" },
+                        { id: "B", text: "Mengukur denyut nadi awal (istirahat)" },
+                        { id: "C", text: "Melakukan pendinginan (stretching ringan)" },
+                        { id: "D", text: "Jogging santai secara teratur (20 menit)" }
+                    ],
+                    correct: ["B", "A", "D", "C"] // Urutan: Nadi awal -> Pemanasan -> Jogging -> Pendinginan
+                },
+                sulit: {
+                    desc: "Kasus: Rina ingin mengukur peningkatan daya tahan jantungnya secara mandiri.",
+                    story: "Rina bingung bagaimana cara memantau peningkatan kebugarannya secara berkala di rumah.",
+                    type: "case",
+                    options: [
+                        { text: "Rina mengukur denyut nadi setelah bangun tidur untuk mengetahui nadi istirahatnya makin rendah (efisien).", correct: true },
+                        { text: "Rina melakukan tes lari 12 menit dan mencatat jarak tempuh yang bertambah dari minggu ke minggu.", correct: true },
+                        { text: "Rina membandingkan berat badannya setiap hari saja tanpa peduli aktivitas fisiknya.", correct: false }
+                    ]
+                }
+            },
+            2: {
+                name: "Kekuatan & Daya Tahan Otot",
+                mudah: {
+                    desc: "Latihan kekuatan manakah di bawah ini yang paling berfokus untuk melatih kekuatan otot perut kita agar tidak mudah kram?",
+                    type: "pg",
+                    options: [
+                        "A. Push-up yang bertumpu pada lengan",
+                        "B. Sit-up dengan menekuk lutut",
+                        "C. Jalan santai di sore hari"
+                    ],
+                    correct: 1 // B
+                },
+                sedang: {
+                    desc: "Urutkan tahapan gerakan Push-Up yang benar dari awal hingga akhir gerakan!",
+                    type: "sequence",
+                    pool: [
+                        { id: "A", text: "Turunkan badan secara perlahan hingga dada hampir menyentuh lantai" },
+                        { id: "B", text: "Mulai dengan posisi tengkurap dan kedua telapak tangan menumpu sejajar bahu" },
+                        { id: "C", text: "Dorong badan ke atas dengan meluruskan lengan kembali" },
+                        { id: "D", text: "Angkat badan ke atas dengan poros bertumpu pada kaki/lutut" }
+                    ],
+                    correct: ["B", "D", "A", "C"] // Posisi awal -> Angkat badan -> Turun perlahan -> Dorong ke atas
+                },
+                sulit: {
+                    desc: "Kasus: Dino ingin memiliki daya tahan otot lengan yang baik untuk membantu mengangkat barang berat.",
+                    story: "Dino seringkali merasakan nyeri pada lengan kanan keesokan hari setelah membantu ayahnya berkebun.",
+                    type: "case",
+                    options: [
+                        { text: "Dino sebaiknya melakukan latihan beban statis tanpa ada gerakan perenggangan otot sama sekali.", correct: false },
+                        { text: "Dino rutin melakukan latihan push-up atau plank secara progresif (bertahap dari 10 detik ditingkatkan).", correct: true },
+                        { text: "Dino mengonsumsi makanan bergizi kaya protein untuk membantu perbaikan sel otot lengan pasca latihan.", correct: true }
+                    ]
+                }
+            },
+            3: {
+                name: "Kelincahan & Kelenturan",
+                mudah: {
+                    desc: "Manakah salah satu bentuk latihan kelincahan (agility) yang paling sering dipraktikkan untuk menguji kecepatan mengubah arah gerakan?",
+                    type: "pg",
+                    options: [
+                        "A. Cium lutut secara perlahan",
+                        "B. Lari bolak-balik (Shuttle Run) melewati rintangan",
+                        "C. Berdiri tegak dengan satu kaki"
+                    ],
+                    correct: 1 // B
+                },
+                sedang: {
+                    desc: "Urutkan tingkat elastisitas gerakan peregangan dari yang paling pasif (statis) ke dinamis (aktif)!",
+                    type: "sequence",
+                    pool: [
+                        { id: "A", text: "Peregangan Dinamis (memutar sendi pinggul berulang-ulang)" },
+                        { id: "B", text: "Peregangan Pasif (dibantu dorongan teman secara perlahan)" },
+                        { id: "C", text: "Peregangan Statis Mandiri (menahan posisi cium lutut selama 8 detik)" }
+                    ],
+                    correct: ["B", "C", "A"] // Pasif (dibantu) -> Statis mandiri -> Dinamis aktif
+                },
+                sulit: {
+                    desc: "Kasus: Melatih kelenturan punggung bawah dan paha belakang dengan aman.",
+                    story: "Banyak siswa memaksakan gerakan cium lutut hingga punggung terasa sakit karena salah prosedur.",
+                    type: "case",
+                    options: [
+                        { text: "Sebelum melakukan cium lutut, lakukan pemanasan sendi panggul dan pinggang terlebih dahulu.", correct: true },
+                        { text: "Boleh memaksakan memantul-mantulkan badan secara kasar demi menyentuh kaki dengan cepat.", correct: false },
+                        { text: "Tahan regangan di titik batas nyaman selama 8-10 hitungan tanpa menahan nafas.", correct: true }
+                    ]
+                }
+            }
+        };
+
+        // State Aplikasi
+        let currentLevel = 1;
+        let currentDifficulty = "mudah";
+        let progress = {
+            "1_mudah": false,
+            "1_sedang": false,
+            "1_sulit": false,
+            "2_mudah": false,
+            "2_sedang": false,
+            "2_sulit": false,
+            "3_mudah": false,
+            "3_sedang": false,
+            "3_sulit": false,
+        };
+        
+        let sequenceAnswer = [];
+
+        // Inisialisasi Saat Dokumen Siap
+        window.onload = function() {
+            lucide.createIcons();
+            // Default screen is welcome
+            switchScreen('welcome');
+            updateVisualProgress();
+        };
+
+        // Ganti Screen (Halaman)
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            const activeScreen = document.getElementById(`screen-${screenId}`);
+            if (activeScreen) {
+                activeScreen.classList.remove('hidden');
+            }
+
+            // Update status menu navigasi di desktop/sidebar
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-600', 'border-indigo-600');
+                btn.classList.add('text-slate-600', 'border-transparent');
+            });
+            const activeNavBtn = document.getElementById(`btn-nav-${screenId}`);
+            if (activeNavBtn) {
+                activeNavBtn.classList.remove('text-slate-600', 'border-transparent');
+                activeNavBtn.classList.add('bg-indigo-50', 'text-indigo-600', 'border-indigo-600');
+            }
+
+            // Update status mobile nav
+            document.querySelectorAll('[id^="m-nav-"]').forEach(btn => {
+                btn.classList.remove('text-indigo-600');
+                btn.classList.add('text-slate-500');
+            });
+            const activeMNavBtn = document.getElementById(`m-nav-${screenId}`);
+            if (activeMNavBtn) {
+                activeMNavBtn.classList.remove('text-slate-500');
+                activeMNavBtn.classList.add('text-indigo-600');
+            }
+        }
+
+        // Simpan Profil Siswa (Mulai Belajar)
+        function saveProfile(event) {
+            event.preventDefault();
+            const name = document.getElementById('input-name').value.trim();
+            const school = document.getElementById('input-school').value.trim();
+
+            if (name && school) {
+                // Update badge info
+                document.getElementById('badge-name').innerText = name;
+                document.getElementById('badge-school').innerText = school;
+                document.getElementById('user-badge').classList.remove('hidden');
+                document.getElementById('map-user-title').innerText = name + " - " + school;
+
+                // Alihkan ke halaman panduan & TP
+                switchScreen('guide');
+            }
+        }
+
+        // Pengaturan Tab Materi Rangkuman
+        function selectMaterialTab(tabName) {
+            document.querySelectorAll('.mat-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-50', 'text-teal-700', 'border-b-2', 'border-teal-600');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            document.querySelectorAll('.mat-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Aktifkan yang dipilih
+            document.getElementById(`tab-${tabName}`).classList.add('bg-teal-50', 'text-teal-700', 'border-b-2', 'border-teal-600');
+            document.getElementById(`tab-${tabName}`).classList.remove('text-slate-600', 'hover:bg-slate-100');
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+        }
+
+        // Memulai Tantangan Game Tertentu
+        function startChallenge(level, difficulty) {
+            currentLevel = level;
+            currentDifficulty = difficulty;
+            
+            const dbRef = gameDatabase[level][difficulty];
+            
+            // Set judul & deskripsi tantangan
+            document.getElementById('game-title').innerText = `Misi ${level}: Tantangan ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}`;
+            document.getElementById('game-badge-diff').innerText = `Level ${level} - PJOK`;
+            document.getElementById('game-desc-box').innerText = dbRef.desc;
+
+            // Reset box pesan feedback
+            const msgBox = document.getElementById('game-message');
+            msgBox.className = "hidden p-4 rounded-xl text-center font-bold text-sm";
+
+            // Sembunyikan semua tipe game, lalu tampilkan yang sesuai
+            document.getElementById('game-type-pg').classList.add('hidden');
+            document.getElementById('game-type-sequence').classList.add('hidden');
+            document.getElementById('game-type-case').classList.add('hidden');
+
+            if (dbRef.type === "pg") {
+                // Tipe Pilihan Ganda (Mudah)
+                document.getElementById('game-type-pg').classList.remove('hidden');
+                document.getElementById('pg-opt-0').innerText = dbRef.options[0];
+                document.getElementById('pg-opt-1').innerText = dbRef.options[1];
+                document.getElementById('pg-opt-2').innerText = dbRef.options[2];
+                
+                // Reset styling pilihan ganda
+                for (let i = 0; i < 3; i++) {
+                    const opt = document.getElementById(`pg-opt-${i}`);
+                    opt.className = "w-full p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-left text-sm font-semibold text-slate-700 transition-all";
+                }
+            } else if (dbRef.type === "sequence") {
+                // Tipe Urutkan Gerakan (Sedang)
+                document.getElementById('game-type-sequence').classList.remove('hidden');
+                sequenceAnswer = [];
+                renderSequenceGame(dbRef);
+            } else if (dbRef.type === "case") {
+                // Tipe Kasus Analisis (Sulit)
+                document.getElementById('game-type-case').classList.remove('hidden');
+                document.getElementById('case-story').innerText = `"${dbRef.story}"`;
+                
+                const optContainer = document.getElementById('case-options');
+                optContainer.innerHTML = "";
+                dbRef.options.forEach((opt, idx) => {
+                    optContainer.innerHTML += `
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl hover:bg-indigo-50/20 cursor-pointer transition-all">
+                            <input type="checkbox" id="case-chk-${idx}" class="mt-1 w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                            <span class="text-xs font-semibold text-slate-700 leading-relaxed">${opt.text}</span>
+                        </label>
+                    `;
+                });
+            }
+
+            switchScreen('gameplay');
+        }
+
+        // Render Game Urutan/Sequence
+        function renderSequenceGame(dbRef) {
+            const pool = document.getElementById('seq-options-pool');
+            const ansBox = document.getElementById('seq-answer-box');
+            pool.innerHTML = "";
+            ansBox.innerHTML = "";
+
+            // Acak urutan tampilan pilihan kata/langkah
+            const shuffledPool = [...dbRef.pool].sort(() => Math.random() - 0.5);
+
+            shuffledPool.forEach(item => {
+                pool.innerHTML += `
+                    <button id="seq-btn-${item.id}" onclick="addSequenceItem('${item.id}', '${item.text}')" class="bg-white hover:bg-indigo-50 text-slate-700 font-semibold px-3 py-2 rounded-xl border border-slate-200 text-xs shadow-sm active:scale-95 transition-all text-left">
+                        ${item.text}
+                    </button>
+                `;
+            });
+        }
+
+        // Menambahkan Pilihan ke Box Urutan Jawaban
+        function addSequenceItem(id, text) {
+            if (sequenceAnswer.includes(id)) return; // Tidak boleh ganda
+            
+            sequenceAnswer.push(id);
+            const ansBox = document.getElementById('seq-answer-box');
+            ansBox.innerHTML += `
+                <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow">
+                    ${text}
+                </span>
+            `;
+
+            // Nonaktifkan tombol sumber agar tidak bisa di-klik lagi
+            const srcBtn = document.getElementById(`seq-btn-${id}`);
+            if (srcBtn) {
+                srcBtn.classList.add('opacity-30', 'pointer-events-none');
+            }
+        }
+
+        // Reset Pilihan Urutan
+        function resetSequence() {
+            sequenceAnswer = [];
+            const dbRef = gameDatabase[currentLevel][currentDifficulty];
+            renderSequenceGame(dbRef);
+        }
+
+        // Evaluasi Jawaban Pilihan Ganda (Mudah)
+        function submitPgAnswer(selectedIdx) {
+            const dbRef = gameDatabase[currentLevel][currentDifficulty];
+            const msgBox = document.getElementById('game-message');
+            msgBox.classList.remove('hidden');
+
+            for (let i = 0; i < 3; i++) {
+                const opt = document.getElementById(`pg-opt-${i}`);
+                opt.classList.add('pointer-events-none'); // Kunci tombol
+                if (i === dbRef.correct) {
+                    opt.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                } else if (i === selectedIdx) {
+                    opt.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-950');
+                }
+            }
+
+            if (selectedIdx === dbRef.correct) {
+                msgBox.innerText = "Hebat! Jawabanmu TEPAT sekali. Kamu makin bugar!";
+                msgBox.className = "p-4 rounded-xl text-center font-bold text-sm bg-emerald-100 text-emerald-800";
+                markProgressCompleted(currentLevel, currentDifficulty);
+            } else {
+                msgBox.innerText = "Kurang tepat! Yuk, coba pelajari modul materi kebugaran lagi ya.";
+                msgBox.className = "p-4 rounded-xl text-center font-bold text-sm bg-rose-100 text-rose-800";
+            }
+        }
+
+        // Evaluasi Jawaban Urutan (Sedang)
+        function submitSequenceAnswer() {
+            const dbRef = gameDatabase[currentLevel][currentDifficulty];
+            const msgBox = document.getElementById('game-message');
+            msgBox.classList.remove('hidden');
+
+            // Cek apakah semua item sudah dimasukkan
+            if (sequenceAnswer.length !== dbRef.correct.length) {
+                msgBox.innerText = "Silakan masukkan semua langkah latihan ke dalam kotak urutan terlebih dahulu!";
+                msgBox.className = "p-4 rounded-xl text-center font-bold text-sm bg-amber-100 text-amber-800";
+                return;
+            }
+
+            // Cek kebenaran urutan
+            let isCorrect = true;
+            for (let i = 0; i < dbRef.correct.length; i++) {
+                if (sequenceAnswer[i] !== dbRef.correct[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            if (isCorrect) {
+                msgBox.innerText = "Luar Biasa! Prosedur latihanmu terurut dengan sangat aman dan benar!";
+                msgBox.className = "p-4 rounded-xl text-center font-bold text-sm bg-emerald-100 text-emerald-800";
+                markProgressCompleted(currentLevel, currentDifficulty);
+            } else {
+                msgBox.innerText = "Urutan langkahmu masih terbalik. Ayo ulangi langkah aman berolahraga!";
+                msgBox.className = "p-4 rounded-xl text-center font-bold text-sm bg-rose-100 text-rose-800";
+            }
+        }
+
+        // Evaluasi Jawaban Analisis Kasus (Sulit)
+        function submitCaseAnswer() {
+            const dbRef = gameDatabase[currentLevel][currentDifficulty];
+            const msgBox = document.getElementById('game-message');
+            msgBox.classList.remove('hidden');
+
+            let isCorrect = true;
+            
+            // Periksa kesesuaian setiap checkbox
+            for (let i = 0; i < dbRef.options.length; i++) {
+                const isChecked = document.getElementById(`case-chk-${i}`).checked;
+                if (isChecked !== dbRef.options[i].correct) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            if (isCorrect) {
+                msgBox.innerText = "Selamat! Analisis kasus kebugaranmu tajam dan solutif. Pertahankan!";
+                msgBox.className = "p-4 rounded-xl text-center font-bold text-sm bg-emerald-100 text-emerald-800";
+                markProgressCompleted(currentLevel, currentDifficulty);
+            } else {
+                msgBox.innerText = "Solusi yang dipilih kurang tepat atau ada bahaya cidera. Coba analisis lagi!";
+                msgBox.className = "p-4 rounded-xl text-center font-bold text-sm bg-rose-100 text-rose-800";
+            }
+        }
+
+        // Menandai Misi Telah Selesai
+        function markProgressCompleted(level, difficulty) {
+            const key = `${level}_${difficulty}`;
+            progress[key] = true;
+            updateVisualProgress();
+        }
+
+        // Update Seluruh Visualisasi Progress Game
+        function updateVisualProgress() {
+            let completedCount = 0;
+            const totalCount = 9;
+
+            // Update badge tombol tantangan di peta permainan
+            for (let level = 1; level <= 3; level++) {
+                let lvlCompletedCount = 0;
+                const diffs = ['mudah', 'sedang', 'sulit'];
+                
+                diffs.forEach(diff => {
+                    const key = `${level}_${diff}`;
+                    const btn = document.getElementById(`btn-${level}-${diff}`);
+                    const isDone = progress[key];
+
+                    if (btn) {
+                        if (isDone) {
+                            btn.className = "w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center bg-emerald-100 text-emerald-800 border-emerald-300";
+                            btn.querySelector('.badge').innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>`;
+                            completedCount++;
+                            lvlCompletedCount++;
+                        } else {
+                            btn.className = "w-full py-2 px-3 text-xs font-bold rounded-lg transition-all flex justify-between items-center bg-white text-slate-700 border-slate-200 hover:border-indigo-400";
+                            btn.querySelector('.badge').innerHTML = `<i data-lucide="circle" class="w-4 h-4 text-slate-300"></i>`;
+                        }
+                    }
+                });
+
+                // Tampilkan ikon check utama jika seluruh kesulitan di level tsb tuntas
+                const lvlCheck = document.getElementById(`lvl${level}-check`);
+                if (lvlCheck) {
+                    if (lvlCompletedCount === 3) {
+                        lvlCheck.classList.remove('hidden');
+                        document.getElementById(`card-lvl-${level}`).classList.add('border-emerald-500', 'bg-emerald-50/30');
+                    } else {
+                        lvlCheck.classList.add('hidden');
+                        document.getElementById(`card-lvl-${level}`).classList.remove('border-emerald-500', 'bg-emerald-50/30');
+                    }
+                }
+            }
+
+            // Hitung persentase progress
+            const percentage = (completedCount / totalCount) * 100;
+
+            // Update progress bar samping (sidebar)
+            document.getElementById('sidebar-progress-text').innerText = `${completedCount}/${totalCount}`;
+            document.getElementById('sidebar-progress-bar').style.width = `${percentage}%`;
+
+            // Update progress bar peta utama
+            document.getElementById('map-progress-text').innerText = `${completedCount} / ${totalCount} Selesai`;
+            document.getElementById('map-progress-bar').style.width = `${percentage}%`;
+
+            // Refresh icons agar ikon dari lucide diubah ke SVG dengan benar
+            lucide.createIcons();
+        }
+
+        // Submit Jawaban Essay HOTS
+        function submitHots() {
+            const answer = document.getElementById('hots-answer').value.trim();
+            const statusBox = document.getElementById('hots-status');
+
+            if (answer.length < 20) {
+                statusBox.innerText = "❌ Silakan ketik rekomendasi yang lebih detail (minimal 20 karakter).";
+                statusBox.className = "text-xs font-bold text-rose-600";
+                return;
+            }
+
+            statusBox.innerText = "✅ Selamat! Jawaban HOTS kamu berhasil disubmit ke Pak Rahmat. Nilai unggulan menantimu!";
+            statusBox.className = "text-xs font-bold text-emerald-600";
+        }
+
+        // Fitur Layar Penuh (Fullscreen) - Sangat fungsional pada Interactive Flat Panel di depan kelas
+        function toggleFullScreen() {
+            const fsIcon = document.getElementById('fs-icon');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    fsIcon.setAttribute('data-lucide', 'minimize');
+                    lucide.createIcons();
+                }).catch(err => {
+                    console.log(`Gagal memicu mode fullscreen: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().then(() => {
+                        fsIcon.setAttribute('data-lucide', 'maximize');
+                        lucide.createIcons();
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
